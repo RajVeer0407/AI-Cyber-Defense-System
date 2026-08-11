@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "required": [
+    "event_id",
+    "timestamp",
+    "source_ip",
+    "event_type"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string"
+    },
+    "source_ip": {
+      "type": "string"
+    },
+    "destination_ip": {
+      "type": "string"
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "protocol": {
+      "type": "string"
+    },
+    "features": {
+      "type": "object"
+    }
+  }
+}

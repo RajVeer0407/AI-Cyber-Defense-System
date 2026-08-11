@@ -1,0 +1,37 @@
+{
+  "type": "object",
+  "required": [
+    "alert_id",
+    "timestamp",
+    "agent",
+    "source_ip",
+    "attack_type",
+    "confidence"
+  ],
+  "properties": {
+    "alert_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string"
+    },
+    "agent": {
+      "type": "string"
+    },
+    "source_ip": {
+      "type": "string"
+    },
+    "attack_type": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "severity": {
+      "type": "string"
+    },
+    "mitre_technique": {
+      "type": "string"
+    }
+  }
+}

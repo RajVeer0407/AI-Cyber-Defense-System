@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "required": [
+    "incident_id",
+    "timestamp",
+    "attack_type",
+    "risk_score",
+    "decision"
+  ],
+  "properties": {
+    "incident_id": {
+      "type": "string"
+    },
+    "timestamp": {
+      "type": "string"
+    },
+    "attack_type": {
+      "type": "string"
+    },
+    "risk_score": {
+      "type": "number"
+    },
+    "decision": {
+      "type": "string"
+    },
+    "response_action": {
+      "type": "string"
+    }
+  }
+}
