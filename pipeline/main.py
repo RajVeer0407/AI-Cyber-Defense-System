@@ -1,3 +1,5 @@
+import pandas as pd
+
 from agents.collector.collector_agent import CollectorAgent
 from agents.detection.detection_agent import DetectionAgent
 from agents.correlation.correlation_agent import CorrelationAgent
@@ -7,9 +9,53 @@ from agents.response.response_agent import ResponseAgent
 
 class CyberDefensePipeline:
 
-    def __init__(self):
-        print("Initializing Cyber Defense Pipeline...")
+    def process_batch(self, events):
 
+        detections = []
+        threats = []
+
+        # 1. Collect and detect multiple events
+        for event in events:
+
+            collected = self.collector.collect(event)
+
+            features = pd.DataFrame([collected["data"]])
+
+            detection = self.detection.predict(features)
+
+            detections.append(detection)
+
+            if detection["status"] == "THREAT":
+                threats.append(detection)
+
+        # 2. Correlate detected threats
+        incidents = self.correlation.correlate(threats)
+
+        results = []
+
+        # 3. Generate decision and response
+        for incident in incidents:
+
+            decision = self.decision.decide(incident)
+
+            response = self.response.respond(decision)
+
+            results.append({
+                "incident": incident,
+                "decision": decision,
+                "response": response
+            })
+
+        return {
+            "total_events": len(detections),
+            "total_threats": len(threats),
+            "normal_events": len(detections) - len(threats),
+            "detections": detections,
+            "results": results
+        }
+
+
+    def __init__(self):
         self.collector = CollectorAgent()
         self.detection = DetectionAgent()
         self.correlation = CorrelationAgent()
@@ -19,35 +65,37 @@ class CyberDefensePipeline:
         print("Cyber Defense Pipeline initialized!")
 
     def process(self, event):
-        """
-        Process one security event through all agents.
-        """
 
-        # 1. Collect
+        # 1. Collect network event
         collected = self.collector.collect(event)
 
-        # 2. Extract data for detection
-        detection_input = collected["data"]
+        # 2. Convert collected data into DataFrame
+        features = pd.DataFrame([collected["data"]])
 
-        # Detection Agent currently expects
-        # the trained ML feature format.
-        detection_result = self.detection.predict(detection_input)
+        # 3. Detect threat
+        detection = self.detection.predict(features)
 
-        # 3. Correlation
-        incident = self.correlation.correlate(
-            [detection_result]
-        )[0]
+        # 4. Correlate only threat events
+        incidents = []
 
-        # 4. Decision
-        decision = self.decision.decide(incident)
+        if detection["status"] == "THREAT":
+            incidents = self.correlation.correlate([detection])
 
-        # 5. Response
-        response = self.response.respond(decision)
+        # 5. Decision and response
+        results = []
+
+        for incident in incidents:
+            decision = self.decision.decide(incident)
+            response = self.response.respond(decision)
+
+            results.append({
+                "incident": incident,
+                "decision": decision,
+                "response": response
+            })
 
         return {
-            "collected_event": collected,
-            "detection": detection_result,
-            "incident": incident,
-            "decision": decision,
-            "response": response
+            "timestamp": collected["timestamp"],
+            "detection": detection,
+            "results": results
         }
