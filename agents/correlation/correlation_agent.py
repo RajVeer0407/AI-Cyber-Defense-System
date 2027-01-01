@@ -1,38 +1,83 @@
+from datetime import datetime, timezone
+from uuid import uuid4
+
+
 class CorrelationAgent:
 
-    def __init__(self):
+    def __init__(self, window_seconds=60):
+        self.window_seconds = window_seconds
         print("Correlation Agent initialized!")
 
     def correlate(self, events):
-        """
-        Group related security events into incidents.
-        """
 
-        if not events:
-            return []
+        groups = {}
+
+        # Group threats by source IP
+        for event in events:
+
+            if event.get("status") != "THREAT":
+                continue
+
+            source = event.get("source_ip")
+
+            # Keep unknown sources separate
+            key = source or str(uuid4())
+
+            groups.setdefault(key, []).append(event)
 
         incidents = []
 
-        # Simple rule-based correlation for now
-        current_incident = {
-            "events": [],
-            "event_count": 0,
-            "threat_types": set()
-        }
+        # Apply time-window correlation
+        for source_events in groups.values():
 
-        for event in events:
-            current_incident["events"].append(event)
-            current_incident["event_count"] += 1
+            ordered = sorted(
+                source_events,
+                key=lambda e: datetime.fromisoformat(
+                    e["timestamp"]
+                )
+            )
 
-            if "label" in event:
-                current_incident["threat_types"].add(
-                    event["label"]
+            current = []
+            start_time = None
+
+            for event in ordered:
+
+                event_time = datetime.fromisoformat(
+                    event["timestamp"]
                 )
 
-        current_incident["threat_types"] = list(
-            current_incident["threat_types"]
-        )
+                if current and (
+                    event_time - start_time
+                ).total_seconds() > self.window_seconds:
 
-        incidents.append(current_incident)
+                    incidents.append(
+                        self.create_incident(current)
+                    )
+
+                    current = []
+
+                if not current:
+                    start_time = event_time
+
+                current.append(event)
+
+            if current:
+                incidents.append(
+                    self.create_incident(current)
+                )
 
         return incidents
+
+    def create_incident(self, events):
+
+        return {
+            "incident_id": str(uuid4()),
+            "source_ip": events[0].get("source_ip"),
+            "first_seen": events[0]["timestamp"],
+            "last_seen": events[-1]["timestamp"],
+            "event_count": len(events),
+            "threat_types": sorted({
+                event["label"] for event in events
+            }),
+            "events": events
+        }

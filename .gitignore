@@ -26,3 +26,9 @@ logs/
 # Secrets
 *.pem
 *.key
+
+# Local incident database
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
