@@ -22,10 +22,3 @@ The project is designed so each agent can be developed independently and connect
 4. Response actions are simulation/dry-run only.
 5. Document research-paper-derived components and their licenses.
 
-## Quick Start
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
